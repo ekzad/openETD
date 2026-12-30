@@ -1,5 +1,6 @@
-VERSION := 0.5
+VERSION := 0.5 # will be updated to v1 when the doctor command is complete
 PROJECT := openETD
+kernelname := fatbird # my key fob is a fat bird
 
 ifeq ($(OS),Windows_NT)
   SHELL     := C:/msys64/usr/bin/sh.exe
