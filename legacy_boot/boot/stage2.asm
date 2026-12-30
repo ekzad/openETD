@@ -1,4 +1,6 @@
 ; legacy mavisys bootloader - BIOS
+; ! : kernel used to be called mavisys. thats why some parts have a 'mavisys' comment, the logo is also a retro, 1990s type operating system logo
+; this bootloader didnt cut it though, too simple for modern stuff. had to shelf it
 
 
 [BITS 16]
