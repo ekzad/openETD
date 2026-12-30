@@ -1,11 +1,47 @@
-/*
- * openETD kernel (v1 goals kept as design reference)
- * 1. Live heartbeat with hardware telemetry
- * 2. Plain-English Fault Translator on the panic screen
- * 3. Last-words blackbox ring buffer in reserved .noinit RAM across warm resets
- * 4. doctor command with flags for targeted subsystem tests
- */
+/* OpenETD kernel v1
+   developed by @ekzad
+   What this project is:
+    This kernel, at first glance, might be just like the others.
+    As an operating system, hardware and computer enthusiast, i deal with stuff like bootloaders, programs, C code
+    and installations a lot. Some give you a pleasant experience. Many don't.
+    
+    Say, grub. a powerful bootloader that WORKS when it works. but ! when it breaks, you might as well say goodbye to your installation depending on your problem
+    
+    Grub can go: 'symbol not found' or 'grub rescue'. and if you're a beginner with stuff like this, just like me, you'll probably have a stroke fixing it for 12 hours.
+    
+    That's what this kernel solves. It is not supposed to be simple (at least for a first project), but it is supposed to be easy to debug.
+    
+    Commands specifically added and made for debugging problems that might bug one.
+    Error messages handled well.
+    Etc.
+    This is.. basically no different than a normal project.
+    This project just, solves a problem just like the other ones. but the problem it solves is debugging - for beginners.
+    a transparent kernel, made to be debugged by actual humans and not assembly-people
 
+
+    thanks u for your time.
+    
+    Goals:
+    1.Live heartbeat: background heartbeat with hardware telemetry
+    2.Plain-English Fault Translator on the Red Screen: Instead of dumping raw #PF err=0x00000002 and expecting someone to pull out the Intel SDM,
+    decode the CPU error bits into human sentences right on the panic screen—e.g.:
+    "Page Fault at 0x0000000000000018:
+    Kernel code tried to WRITE to an unmapped address (likely a NULL struct pointer dereference)" alongside the symbol/offset nearest RIP
+    3.Last-word blackbox:
+    Last-Words "Black Box" Ring Buffer in Reserved RAM: Keep a 16 KB static ring buffer at a fixed, un-zeroed physical address across warm resets (reboot command or triple-fault recovery)
+    that logs the last ~200 kernel events ([IRQ 21], [ATA read LBA 4], [PANIC]).
+    On the next boot, if the magic signature is intact, print "Previous session ended in #GP at 0x... — type blackbox to inspect.
+    4.doctor command: conducts full subsystem, drivers etc tests. will have flags so you dont run a full scale investigation on a triple fault you know the reason for 
+    
+    */
+
+/*
+  basically, we solved three things at v1:
+  1. Live heartbeat with hardware telemetry [DONE]
+  2. Plain-English Fault Translator on the panic screen [DONE]
+  3. Last-words blackbox ring buffer in reserved .noinit RAM across warm resets [DONE]
+  4. doctor command with flags for targeted subsystem tests [still not done]
+*/
 #include "tty.h"
 #include "blackbox.h"
 #include "types.h"
